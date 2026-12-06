@@ -61,7 +61,7 @@ test('one queued item per completed turn, never all at once', async () => {
   assert.ok(host.sent.every(s => s.asUser === true));
 });
 
-test('aborted in-flight task goes back to front and queue pauses', async () => {
+test('aborted in-flight task goes back to front and remains scheduled by default', async () => {
   const h = fakeHost();
   await h.emit('session.start');
   await h.emit('turn.start');
@@ -74,7 +74,7 @@ test('aborted in-flight task goes back to front and queue pauses', async () => {
   await flush();
   assert.equal(h.sent.length, 1);
   const state = [...h.memory.values()][0];
-  assert.equal(state.paused, true);
+  assert.equal(state.paused, false);
   assert.deepEqual(state.pending.map(x => x.text), ['A', 'B']);
 });
 

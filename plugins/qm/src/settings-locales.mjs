@@ -26,8 +26,8 @@ export const SETTINGS_MESSAGES=Object.fromEntries(Object.entries(rows).map(([cod
  return [code,Object.fromEntries(keys.map((key,i)=>[key,values[i]]))];
 }));
 const retryNotes={
- en:'Retries apply to failed verification or soft timeout. API errors and interruptions pause the queue.',
- tr:'Retry, başarısız doğrulama veya zaman aşımında uygulanır. API hataları ve kesintiler kuyruğu duraklatır.',
+ en:'Retries apply to failed verification or soft timeout. Interrupted turns are retried when automatic retry is enabled.',
+ tr:'Yeniden deneme doğrulama hatası veya zaman aşımında uygulanır. Otomatik devam açıksa kesilen tur yeniden denenir.',
  de:'Wiederholungen gelten bei fehlgeschlagener Prüfung oder Zeitlimit. API-Fehler und Unterbrechungen pausieren die Warteschlange.',
  fr:'Les tentatives concernent les échecs de vérification ou de durée. Les erreurs API et interruptions mettent la file en pause.',
  es:'Los reintentos se aplican a fallos de verificación o tiempo. Los errores API e interrupciones pausan la cola.',

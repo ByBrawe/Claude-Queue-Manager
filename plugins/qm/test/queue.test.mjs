@@ -45,7 +45,8 @@ test('position edits, pause, undo, and FIFO task claiming', () => {
 });
 
 test('interruption and dropped submission never lose work', () => {
-  let state = claim(enqueue(initialState('x'), ['A', 'B'])).state;
+  let state = initialState('x'); state.config.autoResumeInterrupted = false;
+  state = claim(enqueue(state, ['A', 'B'])).state;
   state = completeTurn(state, false);
   assert.equal(state.paused, true);
   assert.deepEqual(state.pending.map(t => t.text), ['A', 'B']);

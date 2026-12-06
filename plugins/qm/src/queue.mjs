@@ -8,7 +8,7 @@ const MAX_UNDO = 10;
 
 export const DEFAULT_CONFIG = Object.freeze({
   verify: 'off', model: 'haiku', retries: 0, retryDelayMs: 0,
-  timeoutMs: 0, contextPercent: 0, onFail: 'pause', autoResumeInterrupted: false
+  timeoutMs: 0, contextPercent: 0, onFail: 'pause', autoResumeInterrupted: true
 });
 const STAT_KEYS = ['success', 'failure', 'timeout', 'unknown', 'skipped', 'interrupted', 'retried', 'durationMs'];
 export const initialStats = () => Object.fromEntries(STAT_KEYS.map(k => [k, 0]));

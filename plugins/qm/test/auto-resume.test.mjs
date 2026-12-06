@@ -1,7 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {initialState,enqueue,claim,settleTurn,configure} from '../src/queue.mjs';
+import {initialState,enqueue,claim,settleTurn,configure,normalizeConfig} from '../src/queue.mjs';
 import {host,flush,find} from './helpers.mjs';
+test('automatic retry defaults on and preserves an explicitly disabled setting',()=>{
+ assert.equal(initialState('new').config.autoResumeInterrupted,true);
+ assert.equal(normalizeConfig({}).autoResumeInterrupted,true);
+ assert.equal(normalizeConfig({autoResumeInterrupted:false}).autoResumeInterrupted,false);
+});
 test('interrupted task is requeued for automatic retry when enabled',()=>{
  let s=configure(initialState('x'),{autoResumeInterrupted:true}); s=claim(enqueue(s,['hello']),1000).state;
  s=settleTurn(s,'aborted',2000); assert.equal(s.paused,false); assert.equal(s.pending[0].text,'hello'); assert.equal(claim(s,7000).task.text,'hello');
@@ -13,14 +18,14 @@ test('enabled setting resubmits the interrupted prompt after the timer',async()=
  let pane=await h.emit('ui.render',{component:'Pane',surface:'desktop',props:{bodyColumns:48}},{component:'Pane',requestId:'qm'});
  await find(pane,'qm-details').onPress();
  pane=await h.emit('ui.render',{component:'Pane',surface:'desktop',props:{bodyColumns:48}},{component:'Pane',requestId:'qm'});
- await find(pane,'qm-setting-autoResumeInterrupted').onPress(); await find(pane,'qm-settings-save').onPress();
+ await find(pane,'qm-settings-save').onPress();
  await h.cmd('add hello'); await h.cmd('resume'); await flush();
  assert.equal(h.sent.length,1); await h.emit('turn.start',{turnId:'one'});
  await h.emit('turn.complete',{turnId:'one',isAborted:true}); await flush();
  assert.equal(typeof timer,'function'); h.tools.clock.now=async()=>6000; timer(); await flush();
  assert.equal(h.sent.length,2); assert.equal(h.sent[1].text,'hello');
 });
-test('manual pause and default setting keep interrupted work paused',()=>{
+test('manual pause and disabled setting keep interrupted work paused',()=>{
  for(const enabled of [false,true]){
   let s=configure(initialState('x'),{autoResumeInterrupted:enabled});
   s=claim(enqueue(s,['hello']),1000).state;

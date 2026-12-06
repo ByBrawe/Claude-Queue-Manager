@@ -47,7 +47,7 @@ test('restart and orphan recovery retain one-task intent without auto-execution'
 });
 
 test('unknown or interrupted single tasks hold the queue; cancelling a retry clears one-task intent',()=>{
- for(const outcome of ['unknown','aborted']){let s=settleTurn(claim(runOne(queue(),2),100).state,outcome,110);assert.equal(s.paused,true);assert.equal(claim(s,111).task,null);assert.ok(s.pending.some(t=>t.id===1));}
+ for(const outcome of ['unknown','aborted']){let s=settleTurn(claim(runOne(configure(queue(),{autoResumeInterrupted:false}),2),100).state,outcome,110);assert.equal(s.paused,true);assert.equal(claim(s,111).task,null);assert.ok(s.pending.some(t=>t.id===1));}
  let s=settleTurn(claim(runOne(configure(queue(),{retries:1}),2),100).state,'failure',110);s=cancelOne(s);
  assert.equal(s.pending[0].singleOnce,undefined);s=claim({...s,paused:false},120).state;s=settleTurn(s,'success',130);assert.equal(s.paused,false);assert.equal(claim(s,131).task.text,'A');
 });

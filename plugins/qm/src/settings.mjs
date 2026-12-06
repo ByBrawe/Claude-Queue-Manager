@@ -5,7 +5,7 @@ export const configSignature = config => JSON.stringify(CONFIG_KEYS.map(key => c
 export function configDraft(config) {
   return { verify:config?.verify ?? 'off',model:config?.model ?? 'haiku',retries:String(config?.retries ?? 0),
     retryDelay:String((config?.retryDelayMs ?? 0)/1000),timeout:String((config?.timeoutMs ?? 0)/1000),
-    contextPercent:String(config?.contextPercent ?? 0),onFail:config?.onFail ?? 'pause',autoResumeInterrupted:String(config?.autoResumeInterrupted ?? false) };
+    contextPercent:String(config?.contextPercent ?? 0),onFail:config?.onFail ?? 'pause',autoResumeInterrupted:String(config?.autoResumeInterrupted ?? true) };
 }
 export function parseSettings(draft) {
   const integer = (key,max) => {
