@@ -700,6 +700,7 @@ async function buildPane($, e) {
     settingField('retries',st.retries),settingField('retryDelay',st.retryDelay),node(Text,st.retryHint,{dimColor:true}),settingField('timeout',st.timeout),
     settingField('contextPercent',st.contextPercent+' · 0–99'),
     settingField('onFail',st.onFail,[{value:'pause',label:t.pause},{value:'continue',label:t.resume}]),
+    button(Button,'qm-setting-autoResumeInterrupted',`${editor.draft.autoResumeInterrupted === 'true' ? '[x]' : '[ ]'} ${language === 'tr' ? 'Kesintiden sonra otomatik devam et (aynı iş tekrarlanabilir)' : 'Automatically retry after interruption (work may repeat)'}`,()=>{editor.draft.autoResumeInterrupted=String(editor.draft.autoResumeInterrupted !== 'true');editor.dirty=true;redraw($);}),
     ...(editor.error?[node(Text,editor.error,{color:'red'})]:[]),
     ...(editor.dirty&&configSignature(editor.base)!==configSignature(state.config)?[node(Text,st.stale,{color:'yellow'})]:[]),
     ...(state.running?[node(Text,st.running,{color:'yellow'})]:[]),

@@ -8,7 +8,7 @@ const MAX_UNDO = 10;
 
 export const DEFAULT_CONFIG = Object.freeze({
   verify: 'off', model: 'haiku', retries: 0, retryDelayMs: 0,
-  timeoutMs: 0, contextPercent: 0, onFail: 'pause'
+  timeoutMs: 0, contextPercent: 0, onFail: 'pause', autoResumeInterrupted: false
 });
 const STAT_KEYS = ['success', 'failure', 'timeout', 'unknown', 'skipped', 'interrupted', 'retried', 'durationMs'];
 export const initialStats = () => Object.fromEntries(STAT_KEYS.map(k => [k, 0]));
@@ -24,6 +24,7 @@ export function normalizeConfig(raw) {
   if (Number.isInteger(raw.timeoutMs) && raw.timeoutMs >= 0 && raw.timeoutMs <= 86400000) cfg.timeoutMs = raw.timeoutMs;
   if (Number.isInteger(raw.contextPercent) && raw.contextPercent >= 0 && raw.contextPercent <= 99) cfg.contextPercent = raw.contextPercent;
   if (['pause', 'continue'].includes(raw.onFail)) cfg.onFail = raw.onFail;
+  if (typeof raw.autoResumeInterrupted === 'boolean') cfg.autoResumeInterrupted = raw.autoResumeInterrupted;
   return cfg;
 }
 
@@ -198,9 +199,10 @@ export function settleTurn(state, outcome, now = Date.now(), details = {}) {
   const base = { ...state, running: null, busy: false, updatedAt: now, recoverable: false };
   if (status === 'aborted') {
     const { startedAt, contextAtStart, notBefore, ...task } = running;
-    return { ...base, pending: [{ ...task }, ...state.pending], paused: true,
+    const retry = state.config.autoResumeInterrupted && !state.paused;
+    return { ...base, pending: [{ ...task, ...(retry ? {notBefore: now + 5000} : {}) }, ...state.pending], paused: !retry,
       singleRun:running.singleOnce?{taskId:running.id,waitForId:null}:state.singleRun,
-      pauseReason: 'interrupted', stats: { ...state.stats, interrupted: state.stats.interrupted + 1 } };
+      pauseReason: retry ? null : (state.paused ? state.pauseReason : 'interrupted'), stats: { ...state.stats, interrupted: state.stats.interrupted + 1 } };
   }
   if (['failure','timeout'].includes(status) && running.attempts <= state.config.retries) {
     const { startedAt, contextAtStart, ...task } = running;

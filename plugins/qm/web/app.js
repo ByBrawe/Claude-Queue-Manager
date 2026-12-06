@@ -5,6 +5,10 @@ import { settingsStrings } from '/settings-locales.mjs';
 // Browser-only UI; the authoritative queue lives in the Claude Code mod.
 // A localhost dashboard queues operations for the mod to validate and commit.
 const $ = id => document.getElementById(id);
+const autoRetryField=document.createElement('div');
+autoRetryField.className='setting-field';
+autoRetryField.innerHTML='<label id="setting-label-autoResumeInterrupted" for="setting-autoResumeInterrupted"></label><input id="setting-autoResumeInterrupted" type="checkbox">';
+$('settings-fields').append(autoRetryField);
 const query = new URLSearchParams(location.hash.slice(1));
 const token = query.get('token') || '';
 const selected = new Set();
@@ -30,7 +34,7 @@ function translateSettings(){
   $('settings-defaults-hint').textContent=m.defaultsHint;
   $('settings-defaults').textContent=m.defaults;
   for(const [id,key] of [['settings-title','title'],['settings-hint','hint'],['settings-ai-hint','aiHint'],['settings-save','apply'],['settings-reset','reset'],['settings-retry-last','retryLast']])$(id).textContent=m[key];
-  for(const key of FORM_KEYS)$('setting-label-'+key).textContent=m[key]+(key==='contextPercent'?' · 0–99':'');
+  for(const key of FORM_KEYS)$('setting-label-'+key).textContent=(key==='autoResumeInterrupted'?(locale==='tr'?'Kesintiden sonra otomatik devam et (aynı iş tekrarlanabilir)':'Automatically retry after interruption (work may repeat)'):m[key])+(key==='contextPercent'?' · 0–99':'');
   const off=EXTRA_MESSAGES[locale]?.off || (locale==='tr'?'Kapalı':'Off');
   for(const [key,options] of [['verify',[['off',off],['marker','Marker'],['ai','AI']]],['onFail',[['pause',t().pause],['continue',t().resume]]]]){
     const value=$('setting-'+key).value;
@@ -43,7 +47,7 @@ function renderSettings(){
   if(s?.config&&(!settingsEditor||(!settingsEditor.dirty&&!settingsPending))){
     settingsEditor={base:{...s.config},draft:configDraft(s.config),dirty:false,error:null};
   }
-  if(settingsEditor)for(const key of FORM_KEYS){const input=$('setting-'+key),value=settingsEditor.draft[key];if(input.value!==value)input.value=value;}
+  if(settingsEditor)for(const key of FORM_KEYS){const input=$('setting-'+key),value=settingsEditor.draft[key];if(key==='autoResumeInterrupted')input.checked=value==='true';else if(input.value!==value)input.value=value;}
   $('settings-fields').disabled=!online||!s||Boolean(settingsPending);
   $('settings-save').disabled=!online||!s||!settingsEditor||Boolean(s.running)||Boolean(pendingActionId);
   $('settings-reset').disabled=!s||Boolean(pendingActionId);
@@ -378,7 +382,7 @@ $('add-tasks').onclick=addTasks;
 $('locale').onchange=e=>{locale=canonicalLocale(e.target.value)||'tr';try{localStorage.setItem('qm-locale',locale);}catch{}translated();render();markConnected(online);};
 $('repeat-add').onclick=async()=>{const count=Number($('repeat-count').value),message=$('repeat-message').value.trim();if(!Number.isInteger(count)||count<1||count>200||!message||message.length>20000){toast(t().invalid,true);return;}if(await action({type:'add',texts:Array(count).fill(message)}))repeatDraftPending={message};};
 for(const key of FORM_KEYS)$('setting-'+key).oninput=e=>{
-  if(!settingsEditor)return;settingsEditor.draft[key]=String(e.target.value);settingsEditor.dirty=true;settingsEditor.error=null;
+  if(!settingsEditor)return;settingsEditor.draft[key]=String(key==='autoResumeInterrupted'?e.target.checked:e.target.value);settingsEditor.dirty=true;settingsEditor.error=null;
 };
 $('settings-form').onsubmit=async e=>{
   e.preventDefault();if(!settingsEditor||pendingActionId)return;

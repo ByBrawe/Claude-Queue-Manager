@@ -26,7 +26,7 @@ test('native advanced settings save all fields in one write without starting pen
    const field=find(pane,'qm-setting-'+key);(field.onSelect||field.onInput)(value);
  }
  await find(pane,'qm-settings-save').onPress();
- assert.deepEqual(h.state().config,{verify:'marker',model:'haiku',retries:2,retryDelayMs:5000,timeoutMs:600000,contextPercent:85,onFail:'continue'});
+ assert.deepEqual(h.state().config,{verify:'marker',model:'haiku',retries:2,retryDelayMs:5000,timeoutMs:600000,contextPercent:85,onFail:'continue',autoResumeInterrupted:false});
  assert.equal(h.state().pending.length,1);assert.equal(h.state().paused,true);assert.equal(h.sent.length,0);
  const b=await host({memory:h.memory});b.switchId(h.id());await b.cmd('settings');assert.equal(b.state()?.config?.retries,2);
 });
