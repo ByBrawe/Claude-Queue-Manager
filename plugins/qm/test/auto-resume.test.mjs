@@ -11,6 +11,16 @@ test('interrupted task is requeued for automatic retry when enabled',()=>{
  let s=configure(initialState('x'),{autoResumeInterrupted:true}); s=claim(enqueue(s,['hello']),1000).state;
  s=settleTurn(s,'aborted',2000); assert.equal(s.paused,false); assert.equal(s.pending[0].text,'hello'); assert.equal(claim(s,7000).task.text,'hello');
 });
+test('a second interruption pauses the queue and retains the interrupted task',()=>{
+ let s=claim(enqueue(initialState('x'),['hello','next'], 'back',1000),1000).state;
+ s=settleTurn(s,'aborted',2000);
+ s=claim(s,7000).state;
+ s=settleTurn(s,'aborted',8000);
+ assert.equal(s.paused,true);
+ assert.equal(s.pauseReason,'interrupted');
+ assert.deepEqual(s.pending.map(task=>task.text),['hello','next']);
+ assert.equal(claim(s,13000).task,null);
+});
 test('enabled setting resubmits the interrupted prompt after the timer',async()=>{
  const h=await host(); let timer;
  h.tools.clock.after=(ms,fn)=>{if(ms===5000)timer=fn;return {cancel(){}}};

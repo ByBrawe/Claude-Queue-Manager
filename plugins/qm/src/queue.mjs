@@ -199,7 +199,9 @@ export function settleTurn(state, outcome, now = Date.now(), details = {}) {
   const base = { ...state, running: null, busy: false, updatedAt: now, recoverable: false };
   if (status === 'aborted') {
     const { startedAt, contextAtStart, notBefore, ...task } = running;
-    const retry = state.config.autoResumeInterrupted && !state.paused;
+    // Only the first execution can retry an interruption automatically.
+    // The persisted attempt count also caps queues saved by older versions.
+    const retry = state.config.autoResumeInterrupted && !state.paused && running.attempts === 1;
     return { ...base, pending: [{ ...task, ...(retry ? {notBefore: now + 5000} : {}) }, ...state.pending], paused: !retry,
       singleRun:running.singleOnce?{taskId:running.id,waitForId:null}:state.singleRun,
       pauseReason: retry ? null : (state.paused ? state.pauseReason : 'interrupted'), stats: { ...state.stats, interrupted: state.stats.interrupted + 1 } };
