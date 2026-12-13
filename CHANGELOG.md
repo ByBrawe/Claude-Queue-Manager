@@ -1,3 +1,7 @@
+## 0.9.1 — Interrupted turns (2026-12-13)
+
+- Retry an interrupted task automatically at most once. A second interruption pauses the queue and keeps the task pending.
+
 ## 0.9.0 — Backup recovery and safer editing (2026-11-13)
 
 - Add atomic automatic JSON backups outside the shared store, bounded to 50 snapshots / 32 MiB per session, plus unpruned manual exports. Preserve the previous pending list before destructive writes; block changes on backup storage failures. Report unavailable Node separately without disabling the existing native queue.
